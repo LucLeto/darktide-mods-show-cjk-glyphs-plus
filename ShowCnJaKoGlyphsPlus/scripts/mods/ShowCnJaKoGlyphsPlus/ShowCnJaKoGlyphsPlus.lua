@@ -14,8 +14,8 @@ local font_packages = {
     "packages/ui/fonts/slug_ko",
 }
 
-local font_package_load_ids = {}
-local font_package_load_generation = 0
+local FONT_PACKAGE_REFERENCE = "ShowCnJaKoGlyphsPlus"
+
 local font_packages_loading = false
 local font_extension_enabled = false
 
@@ -118,6 +118,30 @@ mod:hook(UIFontManager, "_setup_font_definitions", function(func, self, locale_f
     return func(self, locale_fonts, ...)
 end)
 
+local function update_font_packages_loading()
+    if not font_packages_loading then
+        return
+    end
+
+    local package_manager = Managers.package
+
+    if not package_manager then
+        return
+    end
+
+    for i = 1, #font_packages do
+        if not package_manager:has_loaded(font_packages[i]) then
+            return
+        end
+    end
+
+    font_packages_loading = false
+    font_extension_enabled = true
+    mod.update = nil
+
+    update_font()
+end
+
 local function load_font_packages()
     if font_packages_loading or font_extension_enabled then
         return
@@ -129,56 +153,26 @@ local function load_font_packages()
         return
     end
 
-    font_package_load_generation = font_package_load_generation + 1
-
-    local load_generation = font_package_load_generation
-    local n_packages_remaining = #font_packages
-
     font_packages_loading = true
-
-    local function package_loaded()
-        if load_generation ~= font_package_load_generation or not font_packages_loading then
-            return
-        end
-
-        n_packages_remaining = n_packages_remaining - 1
-
-        if n_packages_remaining == 0 then
-            font_packages_loading = false
-            font_extension_enabled = true
-
-            update_font()
-        end
-    end
+    mod.update = update_font_packages_loading
 
     for i = 1, #font_packages do
-        font_package_load_ids[i] = package_manager:load(
-            font_packages[i],
-            "ShowCnJaKoGlyphsPlus",
-            package_loaded,
-            true
-        )
+        local package_name = font_packages[i]
+
+        if package_manager:reference_count(package_name, FONT_PACKAGE_REFERENCE) == 0 then
+            package_manager:load(package_name, FONT_PACKAGE_REFERENCE, nil, true)
+        end
     end
+
+    update_font_packages_loading()
 end
 
 local function unload_font_packages()
     font_extension_enabled = false
     font_packages_loading = false
-    font_package_load_generation = font_package_load_generation + 1
+    mod.update = nil
 
     update_font()
-
-    local package_manager = Managers.package
-
-    for i = 1, #font_packages do
-        local load_id = font_package_load_ids[i]
-
-        if load_id and package_manager then
-            package_manager:release(load_id)
-        end
-
-        font_package_load_ids[i] = nil
-    end
 end
 
 mod.on_all_mods_loaded = function()
