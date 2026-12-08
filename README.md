@@ -152,6 +152,7 @@ When changing the font integration, verify at least the following scenarios:
 - English locale with Japanese text
 - English locale with Korean text
 - Russian locale with mixed Cyrillic and CJK text
+- Chinese, Japanese or Korean game language with the mod saved as disabled
 - Changing the fallback priority while the game is running
 - Reopening the mission board
 - Reloading or disabling the mod

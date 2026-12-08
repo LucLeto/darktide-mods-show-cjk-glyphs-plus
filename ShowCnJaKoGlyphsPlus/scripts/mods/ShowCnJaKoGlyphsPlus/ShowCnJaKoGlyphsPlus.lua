@@ -175,11 +175,20 @@ local function load_font_packages()
 end
 
 local function unload_font_packages()
+    local was_enabled = font_extension_enabled
+
     font_extension_enabled = false
     font_packages_loading = false
     mod.update = nil
 
-    update_font()
+    -- Rebuild only if the fallback fonts were applied. Otherwise the
+    -- definitions are still the game's own, and rebuilding them can add the
+    -- locale fonts before the game has loaded their package: when the mod
+    -- starts disabled in a CJK game language, or is switched off or reloaded
+    -- while that package is still loading.
+    if was_enabled then
+        update_font()
+    end
 end
 
 mod.on_all_mods_loaded = function()
