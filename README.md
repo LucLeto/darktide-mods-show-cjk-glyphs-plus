@@ -42,7 +42,13 @@ The mod does not install external fonts and does not change the selected game la
 - [Darktide Mod Framework](https://www.nexusmods.com/warhammer40kdarktide/mods/8)
 - [Darktide Mod Loader](https://www.nexusmods.com/warhammer40kdarktide/mods/19)
 
-The maintained version targets Darktide 1.12.x.
+The maintained version supports Darktide 1.14.x. It was checked on game builds `1.14.0-b837429` (1.14.0) and `1.14.0-b839638` (the 1.14.1 hotfix):
+
+- The game font code the mod hooks is unchanged from 1.12.x through 1.14.1.
+- A script test that runs the game's own font code with the mod passes on 1.12.5, 1.13.4, 1.14.0 and 1.14.1.
+- In English-language game sessions, the mod loads and hooks the font manager without errors, including after mod reloads.
+
+It has not yet been tested in game with a Chinese, Japanese or Korean game language.
 
 ## Installation
 
@@ -63,7 +69,7 @@ The maintained version targets Darktide 1.12.x.
 5. Start the game.
 
 The resulting structure should look similar to:
-C:\Users\ludwi\OneDrive\Dokumente\Development\darktide-mods-show-cjk-glyphs-plus\ShowCnJaKoGlyphsPlus\scripts\mods\ShowCnJaKoGlyphsPlus
+
 ```text
 Warhammer 40,000 DARKTIDE/
 └── mods/
@@ -90,9 +96,10 @@ The fallback priority can be configured for:
 - Japanese
 - Korean
 
-Fonts with a higher configured priority are checked earlier in the fallback chain.
+Fonts with a higher configured priority are checked earlier in the fallback chain, with two exceptions:
 
-The active game's native locale fonts remain ahead of the additional CJK fallbacks.
+- The active game's native locale fonts always come first. For example, with Traditional Chinese as the game language, the game's Traditional and Simplified Chinese fonts stay ahead of the Japanese and Korean fonts, whatever the priorities say.
+- Languages with the same priority keep the default order: Simplified Chinese, Traditional Chinese, Japanese, Korean. To move a language ahead of another, give it a strictly higher priority. For example, setting Korean to 1.0 while Simplified Chinese stays at its default of 1.0 still leaves Simplified Chinese first; lower Simplified Chinese to 0.9 to put Korean first.
 
 ## Compatibility
 
