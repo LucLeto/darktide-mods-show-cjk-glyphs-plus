@@ -14,6 +14,13 @@ local font_packages = {
     "packages/ui/fonts/slug_ko",
 }
 
+-- The font packages are loaded through Managers.package under this mod's own
+-- reference and are never released. Do not move them into the .mod `packages`
+-- list or load them with mod:load_package: DMF loads those under "DMF/<mod>"
+-- and releases them on every mod reload, which unloads fonts that live UI
+-- renderers still use and crashes the game (issue #3, fixed in 2.1.1).
+-- After a reload, reference_count() finds the existing reference, so the
+-- packages are not loaded a second time.
 local FONT_PACKAGE_REFERENCE = "ShowCnJaKoGlyphsPlus"
 
 local font_packages_loading = false
