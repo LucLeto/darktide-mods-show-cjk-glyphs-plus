@@ -46,9 +46,12 @@ The maintained version supports Darktide 1.14.x. It was checked on game builds `
 
 - The game font code the mod hooks is unchanged from 1.12.x through 1.14.1.
 - A script test that runs the game's own font code with the mod passes on 1.12.5, 1.13.4, 1.14.0 and 1.14.1.
-- In English-language game sessions, the mod loads and hooks the font manager without errors, including after mod reloads.
+- In English-language game sessions on both builds, the mod loads and hooks the font manager without errors.
+- Version 2.1.2 was tested in game on 1.14.1:
+  - In English, the fallback fonts are applied and Chinese characters in player names render. Switching the mod off and on, changing the priorities and reloading mods in the hub work without errors.
+  - In Japanese, the game's Japanese fonts stay first, and starting with the mod disabled leaves the game's own fonts unchanged.
 
-It has not yet been tested in game with a Chinese, Japanese or Korean game language.
+It has not yet been tested in game with a Chinese, Korean or Russian game language.
 
 ## Installation
 
@@ -81,7 +84,8 @@ Warhammer 40,000 DARKTIDE/
     │   │           ├── ShowCnJaKoGlyphsPlus.lua
     │   │           ├── ShowCnJaKoGlyphsPlus_data.lua
     │   │           └── ShowCnJaKoGlyphsPlus_localization.lua
-    │   └── ShowCnJaKoGlyphsPlus.mod
+    │   ├── ShowCnJaKoGlyphsPlus.mod
+    │   └── info.json
     └── mod_load_order.txt
 ```
 
